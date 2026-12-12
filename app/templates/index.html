@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Klasifikasi Risiko Stres Mahasiswa{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 mb-4 bg-white rounded-3 shadow-sm border">
+  <div class="col-lg-9">
+    <span class="badge bg-primary-subtle text-primary mb-2">Sistem Informasi Kesehatan & Konseling Kampus</span>
+    <h1 class="display-6 fw-bold">Klasifikasi Tingkat Risiko Stres Mahasiswa</h1>
+    <p class="lead text-muted">
+      Aplikasi ini membantu Unit Layanan Konseling memprioritaskan penawaran sesi dukungan kepada mahasiswa
+      berdasarkan indikator gaya hidup dan beban akademik tanpa menyimpan identitas pribadi (nama/NIM).
+    </p>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a href="/form" class="btn btn-primary btn-lg px-4">Mulai Penilaian Mandiri</a>
+      <a href="/prioritas" class="btn btn-outline-secondary btn-lg px-4">Lihat Antrean Konselor</a>
+    </div>
+  </div>
+</div>
+
+<h4 class="mb-3 fw-semibold">Informasi Kategori Risiko</h4>
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card h-100 border-success shadow-sm">
+      <div class="card-body">
+        <span class="badge bg-success mb-2">Kategori 1</span>
+        <h5 class="card-title text-success fw-bold">Risiko Rendah</h5>
+        <p class="card-text text-muted small">
+          Pola istirahat, aktivitas fisik, dan dukungan sosial berada pada rentang seimbang.
+          Disarankan menjaga kebiasaan baik secara mandiri.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100 border-warning shadow-sm">
+      <div class="card-body">
+        <span class="badge bg-warning text-dark mb-2">Kategori 2</span>
+        <h5 class="card-title text-warning-emphasis fw-bold">Risiko Sedang</h5>
+        <p class="card-text text-muted small">
+          Terdapat beberapa faktor tekanan akademik atau gaya hidup yang perlu dipantau.
+          Mahasiswa dianjurkan memanfaatkan layanan dukungan kampus bila dibutuhkan.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100 border-danger shadow-sm">
+      <div class="card-body">
+        <span class="badge bg-danger mb-2">Kategori 3</span>
+        <h5 class="card-title text-danger fw-bold">Risiko Tinggi</h5>
+        <p class="card-text text-muted small">
+          Indikasi tekanan tinggi yang masuk dalam daftar prioritas penawaran konseling untuk ditinjau
+          langsung oleh konselor profesional.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
