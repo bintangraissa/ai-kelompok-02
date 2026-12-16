@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Hasil Klasifikasi Risiko Stres{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-{{ rekomendasi.badge }}">
+      <div class="card-body p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h4 fw-bold mb-0">Hasil Klasifikasi Risiko Stres</h2>
+          <span class="badge bg-secondary">Kode Anonim: {{ kode_anonim }}</span>
+        </div>
+        <p class="text-muted small mb-4">Kategori hasil klasifikasi model ({{ model_info.version }})</p>
+
+        <div class="p-3 rounded bg-{{ rekomendasi.badge }}-subtle border border-{{ rekomendasi.badge }} mb-4">
+          <h1 class="display-5 fw-bold text-{{ rekomendasi.badge }} mb-1">{{ rekomendasi.judul }}</h1>
+          <p class="mb-0">{{ rekomendasi.ringkasan }}</p>
+        </div>
+
+        <h6 class="fw-bold mb-2">Distribusi Probabilitas Model Multi-Kelas:</h6>
+        <div class="row g-2 mb-4 text-center">
+          <div class="col-4">
+            <div class="border rounded p-2 bg-light">
+              <div class="small text-muted">Risiko Rendah</div>
+              <div class="fw-bold text-success">{{ "%.1f"|format(probs['rendah'] * 100) }}%</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="border rounded p-2 bg-light">
+              <div class="small text-muted">Risiko Sedang</div>
+              <div class="fw-bold text-warning-emphasis">{{ "%.1f"|format(probs['sedang'] * 100) }}%</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="border rounded p-2 bg-light">
+              <div class="small text-muted">Risiko Tinggi</div>
+              <div class="fw-bold text-danger">{{ "%.1f"|format(probs['tinggi'] * 100) }}%</div>
+            </div>
+          </div>
+        </div>
+
+        <h5 class="fw-bold">Tindak Lanjut yang Disarankan:</h5>
+        <ul class="mb-4">
+          {% for saran in rekomendasi.tindak_lanjut %}
+          <li>{{ saran }}</li>
+          {% endfor %}
+        </ul>
+
+        <div class="alert alert-secondary small mb-4" role="alert">
+          <strong>Peringatan Penting:</strong> Hasil ini merupakan klasifikasi berbasis model komputasi untuk membantu
+          prioritas layanan dukungan mahasiswa, <strong>bukan diagnosis medis</strong> atau pengganti penilaian profesional.
+          Mahasiswa berhak penuh untuk menerima maupun menolak tawaran konseling tanpa konsekuensi akademik.
+          <br><strong>Layanan Konseling Kampus:</strong> Gedung PKM / Klinik Kampus UNP (Telp: (0751) 7051147).
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/form" class="btn btn-primary">Isi Kuesioner Lagi</a>
+          <a href="/riwayat" class="btn btn-outline-secondary">Lihat Riwayat Anonim</a>
+          <a href="/" class="btn btn-outline-dark">Kembali ke Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

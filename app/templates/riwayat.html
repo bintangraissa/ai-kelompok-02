@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Prediksi Anonim{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+    <h4 class="mb-0 fw-bold">Log Riwayat Klasifikasi (Anonim)</h4>
+    <a href="/form" class="btn btn-sm btn-primary">+ Penilaian Baru</a>
+  </div>
+  <div class="card-body">
+    <p class="text-muted small">
+      Sesuai prinsip minimisasi data UU PDP, tabel log hanya mencatat kode acak responden, waktu prediksi,
+      dan kategori hasil tanpa menyimpan nama, NIM, maupun jawaban mentah kuesioner.
+    </p>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Waktu Prediksi</th>
+            <th>Kode Anonim</th>
+            <th>Hasil Prediksi</th>
+            <th>Prob. Tinggi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in riwayat %}
+          <tr>
+            <td>{{ row['id'] }}</td>
+            <td>{{ row['waktu_prediksi'] }}</td>
+            <td><code>{{ row['kode_anonim'] }}</code></td>
+            <td>
+              {% if row['hasil_prediksi'] == 'tinggi' %}
+                <span class="badge bg-danger">Tinggi</span>
+              {% elif row['hasil_prediksi'] == 'sedang' %}
+                <span class="badge bg-warning text-dark">Sedang</span>
+              {% else %}
+                <span class="badge bg-success">Rendah</span>
+              {% endif %}
+            </td>
+            <td>{{ "%.1f"|format(row['prob_tinggi'] * 100) }}%</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">Belum ada data riwayat prediksi.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

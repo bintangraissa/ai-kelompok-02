@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Antrean Prioritas Konselor{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-danger">
+  <div class="card-header bg-danger text-white py-3">
+    <h4 class="mb-0 fw-bold">Daftar Prioritas Tawaran Konseling (Khusus Konselor)</h4>
+  </div>
+  <div class="card-body">
+    <div class="alert alert-warning small">
+      <strong>Catatan Tinjauan:</strong> Daftar di bawah diurutkan berdasarkan probabilitas risiko tinggi terbesar.
+      Setiap entri <strong>perlu tinjauan konselor</strong> terlebih dahulu dan bukan merupakan label diagnosis klinis.
+    </div>
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Prioritas</th>
+            <th>Kode Anonim</th>
+            <th>Waktu Skrining</th>
+            <th>Probabilitas Tinggi</th>
+            <th>Status Tinjauan</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in daftar_prioritas %}
+          <tr>
+            <td>#{{ loop.index }}</td>
+            <td><code class="fw-bold">{{ item['kode_anonim'] }}</code></td>
+            <td>{{ item['waktu_prediksi'] }}</td>
+            <td class="fw-bold text-danger">{{ "%.1f"|format(item['prob_tinggi'] * 100) }}%</td>
+            <td><span class="badge bg-danger-subtle text-danger border border-danger">Perlu tinjauan konselor</span></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">Belum ada responden dalam antrean prioritas tinggi.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
