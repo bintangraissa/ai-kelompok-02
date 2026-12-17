@@ -15,7 +15,7 @@ DB_PATH = Path(os.getenv("DB_PATH", BASE_DIR / "database" / "stres_kampus.db"))
 MODEL_PATH = Path(os.getenv("MODEL_PATH", BASE_DIR / "models" / "model_stres.joblib"))
 THRESHOLD_TINGGI = float(os.getenv("THRESHOLD_TINGGI", "0.40"))
 
-# Urutan wajib sesuai ColumnTransformer pada .joblib:
+
 # indeks 0-7 -> StandardScaler (numerik), indeks 8 -> OneHotEncoder (kategorikal)
 FITUR_NUMERIK = [
     "semester",
@@ -40,12 +40,11 @@ FITUR_NUMERIK = [
 ]
 FITUR_MODEL = FITUR_KATEGORIKAL + FITUR_NUMERIK
 
-# Aturan rentang validasi input sesuai kamus data & struktur model final
+# Aturan rentang validasi input
 ATURAN_VALIDASI = {
     "semester": {"label": "Semester", "tipe": int, "min": 1, "max": 8},
     "beban_sks": {"label": "Beban SKS", "tipe": int, "min": 12, "max": 24},
     "jam_tidur": {"label": "Rata-rata Jam Tidur/Hari", "tipe": float, "min": 0.0, "max": 24.0},
-    # Verifikasi ulang terhadap notebook training: nilai mean ~1.7 dan max ~8 mengindikasikan satuan jam/hari
     "jam_kerja": {"label": "Jam Kerja Paruh Waktu/Hari", "tipe": float, "min": 0.0, "max": 24.0},
     "jam_layar": {"label": "Jam di Depan Layar/Hari", "tipe": float, "min": 0.0, "max": 24.0},
     "olahraga_per_minggu": {"label": "Hari Olahraga/Minggu", "tipe": int, "min": 0, "max": 7},
@@ -53,7 +52,7 @@ ATURAN_VALIDASI = {
     "ipk": {"label": "IPK Terakhir", "tipe": float, "min": 0.0, "max": 4.0},
 }
 
-# Kategori valid sesuai OneHotEncoder.categories_ di file .joblib
+# Kategori valid sesuai OneHotEncoder.categories_
 KATEGORI_VALID = {
     "jenis_kelamin": {
         "label": "Jenis Kelamin",
@@ -265,7 +264,6 @@ def jalankan_prediksi(fitur_bersih: dict):
     if MODEL_BUNDLE["has_feature_names"]:
         data_input = pd.DataFrame(baris, columns=urutan_fitur)
     else:
-        # ColumnTransformer pada joblib dilatih memakai indeks integer 0..7 dan 8
         data_input = pd.DataFrame(baris)
 
     kelas_model = [str(k).strip().lower() for k in pipeline.classes_]
