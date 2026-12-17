@@ -1,0 +1,40 @@
+Evaluasi pada test_data.csv
+
+KNN
+              precision    recall  f1-score   support
+
+      Rendah       0.83      0.79      0.81        67
+      Sedang       0.59      0.71      0.64        62
+      Tinggi       0.67      0.45      0.54        31
+
+    accuracy                           0.69       160
+   macro avg       0.69      0.65      0.66       160
+weighted avg       0.70      0.69      0.69       160
+
+Recall kelas Tinggi: 0.451613
+
+Decision Tree
+              precision    recall  f1-score   support
+
+      Rendah       0.73      0.79      0.76        67
+      Sedang       0.54      0.52      0.53        62
+      Tinggi       0.57      0.52      0.54        31
+
+    accuracy                           0.63       160
+   macro avg       0.61      0.61      0.61       160
+weighted avg       0.62      0.63      0.63       160
+
+Recall kelas Tinggi: 0.516129
+
+Random Forest
+              precision    recall  f1-score   support
+
+      Rendah       0.84      0.79      0.82        67
+      Sedang       0.64      0.74      0.69        62
+      Tinggi       0.76      0.61      0.68        31
+
+    accuracy                           0.74       160
+   macro avg       0.75      0.72      0.73       160
+weighted avg       0.75      0.74      0.74       160
+
+Recall kelas Tinggi: 0.612903
