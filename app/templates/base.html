@@ -4,45 +4,773 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Sistem Prioritas Dukungan Konseling Mahasiswa{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light d-flex flex-column min-vh-100">
+  <style>
+    :root {
+      /* Palet Low-Stimulation (desain.md) */
+      --bg-alabaster: #F8F9F7;
+      --bg-surface: #FFFFFF;
+      --border-sage: #E2E6E3;
+      --border-sage-strong: #CBD2CD;
+      --text-primary: #1E2623;
+      --text-secondary: #4F5E58;
+      --accent-primary: #2B5B4E;
+      --accent-primary-hover: #22483E;
+      --accent-tint: #F1F5F3;
+      --accent-focus: rgba(43, 91, 78, 0.16);
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+      /* Warna Indikator Risiko — Hanya untuk Label/Badge Status */
+      --risk-low: #2E7D32;
+      --risk-low-bg: #F3F8F3;
+      --risk-low-border: rgba(46, 125, 50, 0.35);
+
+      --risk-medium: #B26A00;
+      --risk-medium-text: #8E5400;
+      --risk-medium-bg: #FCF8F0;
+      --risk-medium-border: rgba(178, 106, 0, 0.38);
+
+      --risk-high: #B71C1C;
+      --risk-high-bg: #FCF3F3;
+      --risk-high-border: rgba(183, 28, 28, 0.35);
+
+      /* Tipografi */
+      --font-serif: "Newsreader", "Lora", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      /* Integrasi Variabel Bootstrap */
+      --bs-body-bg: var(--bg-alabaster);
+      --bs-body-color: var(--text-primary);
+      --bs-body-font-family: var(--font-sans);
+      --bs-body-font-size: 0.9375rem;
+      --bs-body-line-height: 1.5;
+      --bs-border-color: var(--border-sage);
+      --bs-primary: var(--accent-primary);
+      --bs-primary-rgb: 43, 91, 78;
+      --bs-link-color: var(--accent-primary);
+      --bs-link-hover-color: var(--accent-primary-hover);
+      --bs-secondary-color: var(--text-secondary);
+      --bs-emphasis-color: var(--text-primary);
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-alabaster);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Tipografi Hierarkis */
+    .ds-h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 2.4vw, 2rem); /* 28px - 32px */
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .ds-h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 1.6vw, 1.375rem); /* 20px - 22px */
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .ds-h3 {
+      font-family: var(--font-serif);
+      font-size: 1.125rem; /* 18px */
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .ds-body {
+      font-family: var(--font-sans);
+      font-size: 0.9375rem; /* 15px */
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .ds-lead {
+      font-family: var(--font-sans);
+      font-size: 1rem; /* 16px */
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .ds-caption {
+      font-family: var(--font-sans);
+      font-size: 0.75rem; /* 12px */
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    .ds-label-text {
+      font-family: var(--font-sans);
+      font-size: 0.8125rem; /* 13px */
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Navigasi Utama */
+    .ds-navbar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-sage);
+      padding-top: 0.75rem;
+      padding-bottom: 0.75rem;
+    }
+
+    .ds-brand {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .ds-brand:hover,
+    .ds-brand:focus-visible {
+      color: var(--accent-primary);
+    }
+
+    .ds-brand-mark {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-primary);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .ds-navbar .nav-link {
+      font-family: var(--font-sans);
+      font-size: 0.875rem; /* 14px */
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 0.5rem 0.875rem;
+      border-radius: 6px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .ds-navbar .nav-link:hover,
+    .ds-navbar .nav-link:focus-visible {
+      color: var(--text-primary);
+      background-color: var(--bg-alabaster);
+    }
+
+    .ds-navbar .nav-link.active {
+      color: var(--accent-primary);
+      font-weight: 600;
+      background-color: var(--accent-tint);
+    }
+
+    .ds-navbar .nav-link-counselor {
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .ds-navbar .nav-link-counselor:hover,
+    .ds-navbar .nav-link-counselor:focus-visible {
+      color: var(--accent-primary-hover);
+      background-color: var(--accent-tint);
+    }
+
+    .ds-navbar .nav-link-counselor.active {
+      color: var(--accent-primary);
+      background-color: var(--accent-tint);
+      border: 1px solid var(--border-sage);
+    }
+
+    @media (min-width: 992px) {
+      .ds-navbar .navbar-nav {
+        gap: 0.25rem;
+      }
+
+      .ds-navbar .nav-link-counselor {
+        margin-left: 0.375rem;
+        border: 1px solid var(--border-sage);
+      }
+
+      .ds-navbar .nav-link-counselor.active {
+        border-color: var(--accent-primary);
+      }
+    }
+
+    .ds-navbar .navbar-toggler {
+      border: 1px solid var(--border-sage);
+      border-radius: 6px;
+      padding: 0.375rem 0.5rem;
+      color: var(--text-primary);
+    }
+
+    .ds-navbar .navbar-toggler:focus {
+      box-shadow: 0 0 0 3px var(--accent-focus);
+    }
+
+    .ds-navbar .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%231E2623' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    /* Bar Status Mode Integrasi Sementara */
+    .ds-mode-banner {
+      background-color: var(--bg-alabaster);
+      border-bottom: 1px solid var(--border-sage);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 400;
+      line-height: 1.4;
+      padding: 0.45rem 1rem;
+    }
+
+    .ds-mode-banner strong {
+      font-weight: 600;
+      color: var(--accent-primary);
+    }
+
+    /* Kartu & Kontainer Tanpa Shadow Tebal */
+    .ds-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-sage);
+      border-radius: 8px;
+      box-shadow: none;
+    }
+
+    .ds-card-header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-sage);
+      padding: 1.5rem 1.75rem;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+
+    .ds-card-body {
+      padding: 1.75rem;
+    }
+
+    @media (max-width: 575.98px) {
+      .ds-card-header {
+        padding: 1.25rem;
+      }
+
+      .ds-card-body {
+        padding: 1.25rem;
+      }
+    }
+
+    .ds-panel {
+      background-color: var(--bg-alabaster);
+      border: 1px solid var(--border-sage);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    /* Penanda Privasi Teknis (Tanpa Emoji/Gembok) */
+    .ds-privacy-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--bg-alabaster);
+      border: 1px solid var(--border-sage);
+      border-radius: 6px;
+      padding: 0.375rem 0.75rem;
+      font-family: var(--font-sans);
+      font-size: 0.75rem; /* 12px */
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.4;
+      color: var(--accent-primary);
+    }
+
+    .ds-privacy-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent-primary);
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    /* Chip Metadata Netral */
+    .ds-meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      background-color: var(--bg-alabaster);
+      border: 1px solid var(--border-sage);
+      border-radius: 6px;
+      padding: 0.25rem 0.625rem;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .ds-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      background-color: var(--bg-alabaster);
+      border: 1px solid var(--border-sage);
+      border-radius: 4px;
+      padding: 0.125rem 0.4rem;
+    }
+
+    /* Badge Status Risiko (Warna Risiko Terbatas di Sini) */
+    .ds-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-radius: 6px;
+      padding: 0.25rem 0.625rem;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      border: 1px solid var(--border-sage);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .ds-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .ds-risk-rendah {
+      color: var(--risk-low);
+      background-color: var(--risk-low-bg);
+      border-color: var(--risk-low-border);
+    }
+
+    .ds-risk-rendah .ds-status-dot {
+      background-color: var(--risk-low);
+    }
+
+    .ds-risk-sedang {
+      color: var(--risk-medium-text);
+      background-color: var(--risk-medium-bg);
+      border-color: var(--risk-medium-border);
+    }
+
+    .ds-risk-sedang .ds-status-dot {
+      background-color: var(--risk-medium);
+    }
+
+    .ds-risk-tinggi {
+      color: var(--risk-high);
+      background-color: var(--risk-high-bg);
+      border-color: var(--risk-high-border);
+    }
+
+    .ds-risk-tinggi .ds-status-dot {
+      background-color: var(--risk-high);
+    }
+
+    /* Tombol Aksi */
+    .ds-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--accent-primary);
+      border: 1px solid var(--accent-primary);
+      border-radius: 6px;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1.4;
+      padding: 0.625rem 1.25rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ds-btn-primary:hover,
+    .ds-btn-primary:focus-visible {
+      background-color: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px var(--accent-focus);
+      outline: none;
+    }
+
+    .ds-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-sage);
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1.4;
+      padding: 0.625rem 1.25rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ds-btn-secondary:hover,
+    .ds-btn-secondary:focus-visible {
+      background-color: var(--bg-alabaster);
+      border-color: var(--border-sage-strong);
+      color: var(--text-primary);
+      box-shadow: 0 0 0 3px var(--accent-focus);
+      outline: none;
+    }
+
+    .ds-btn-sm {
+      font-size: 0.8125rem;
+      padding: 0.4rem 0.85rem;
+    }
+
+    /* Formulir & Input */
+    .ds-form-section {
+      padding-top: 1.5rem;
+      margin-top: 1.5rem;
+      border-top: 1px solid var(--border-sage);
+    }
+
+    .ds-section-index {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+
+    .form-label {
+      font-family: var(--font-sans);
+      font-size: 0.875rem; /* 14px */
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--text-primary);
+      margin-bottom: 0.45rem;
+    }
+
+    .form-control,
+    .form-select {
+      font-family: var(--font-sans);
+      font-size: 0.9375rem; /* 15px */
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-sage);
+      border-radius: 6px;
+      padding: 0.6rem 0.85rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-select {
+      padding-right: 2.25rem;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%234F5E58' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+      background-size: 14px 10px;
+    }
+
+    .form-control::placeholder {
+      color: #6B7872;
+    }
+
+    .form-control:hover,
+    .form-select:hover {
+      border-color: var(--border-sage-strong);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-focus);
+      outline: none;
+    }
+
+    .form-text {
+      font-family: var(--font-sans);
+      font-size: 0.8125rem; /* 13px */
+      color: var(--text-secondary);
+      margin-top: 0.35rem;
+    }
+
+    .form-check-input {
+      border: 1px solid var(--border-sage-strong);
+      border-radius: 4px;
+      width: 1.05rem;
+      height: 1.05rem;
+      margin-top: 0.2rem;
+    }
+
+    .form-check-input:checked {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .form-check-input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-focus);
+    }
+
+    .ds-consent-box {
+      background-color: var(--bg-alabaster);
+      border: 1px solid var(--border-sage);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+    }
+
+    .ds-error-box {
+      background-color: var(--risk-high-bg);
+      border: 1px solid var(--border-sage);
+      border-left: 3px solid var(--risk-high);
+      border-radius: 6px;
+      padding: 0.9rem 1.125rem;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+    }
+
+    .ds-error-box strong {
+      color: var(--risk-high);
+      font-weight: 600;
+    }
+
+    /* Notice / Callout Netral */
+    .ds-callout {
+      background-color: var(--bg-alabaster);
+      border: 1px solid var(--border-sage);
+      border-radius: 8px;
+      padding: 0.95rem 1.15rem;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .ds-callout strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Tabel Klinis (Hanya Garis Horizontal Tipis) */
+    .ds-table {
+      width: 100%;
+      margin-bottom: 0;
+      border-collapse: collapse;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+    }
+
+    .ds-table thead th {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background-color: var(--bg-alabaster);
+      border-top: 1px solid var(--border-sage);
+      border-bottom: 1px solid var(--border-sage);
+      border-left: none;
+      border-right: none;
+      padding: 0.75rem 0.9rem;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .ds-table tbody td {
+      font-size: 0.875rem; /* 14px */
+      line-height: 1.4;
+      color: var(--text-primary);
+      border-top: none;
+      border-bottom: 1px solid var(--border-sage);
+      border-left: none;
+      border-right: none;
+      padding: 0.875rem 0.9rem;
+      vertical-align: middle;
+    }
+
+    .ds-table tbody tr:last-child td {
+      border-bottom: 1px solid var(--border-sage);
+    }
+
+    .ds-table tbody tr:hover td {
+      background-color: var(--bg-alabaster);
+    }
+
+    /* Bar Probabilitas Tipis & Tenang */
+    .ds-prob-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-sage);
+      border-radius: 8px;
+      padding: 1rem;
+      height: 100%;
+    }
+
+    .ds-progress-track {
+      width: 100%;
+      height: 5px;
+      background-color: #E9EDE9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .ds-progress-fill-rendah {
+      height: 100%;
+      background-color: var(--risk-low);
+      border-radius: 999px;
+    }
+
+    .ds-progress-fill-sedang {
+      height: 100%;
+      background-color: var(--risk-medium);
+      border-radius: 999px;
+    }
+
+    .ds-progress-fill-tinggi {
+      height: 100%;
+      background-color: var(--risk-high);
+      border-radius: 999px;
+    }
+
+    /* Divider */
+    .ds-divider {
+      border: 0;
+      border-top: 1px solid var(--border-sage);
+      opacity: 1;
+      margin: 1.5rem 0;
+    }
+
+    /* Footer */
+    .ds-footer {
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-sage);
+      color: var(--text-secondary);
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    .ds-footer strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .ds-footer-meta {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .ds-list {
+      padding-left: 1.25rem;
+      color: var(--text-primary);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    .ds-list li + li {
+      margin-top: 0.45rem;
+    }
+  </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+  {% set current_path = request.path %}
+
+  <nav class="navbar navbar-expand-lg ds-navbar">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="/">SIPRES-KAMPUS</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <a class="navbar-brand ds-brand" href="/">
+        <span class="ds-brand-mark" aria-hidden="true"></span>
+        <span>SIPRES-KAMPUS</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+              aria-controls="navMenu" aria-expanded="false" aria-label="Tampilkan navigasi">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="navMenu">
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item"><a class="nav-link" href="/">Dashboard</a></li>
-          <li class="nav-item"><a class="nav-link" href="/form">Mulai Penilaian</a></li>
-          <li class="nav-item"><a class="nav-link" href="/riwayat">Riwayat Anonim</a></li>
-          <li class="nav-item"><a class="nav-link fw-semibold text-warning" href="/prioritas">Antrean Konselor</a></li>
+        <ul class="navbar-nav ms-auto mt-2 mt-lg-0">
+          <li class="nav-item">
+            <a class="nav-link {% if current_path == '/' %}active{% endif %}"
+               {% if current_path == '/' %}aria-current="page"{% endif %}
+               href="/">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current_path in ['/form', '/screening', '/prediksi'] %}active{% endif %}"
+               {% if current_path in ['/form', '/screening', '/prediksi'] %}aria-current="page"{% endif %}
+               href="/form">Mulai Penilaian</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current_path == '/riwayat' %}active{% endif %}"
+               {% if current_path == '/riwayat' %}aria-current="page"{% endif %}
+               href="/riwayat">Riwayat Anonim</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link nav-link-counselor {% if current_path == '/prioritas' %}active{% endif %}"
+               {% if current_path == '/prioritas' %}aria-current="page"{% endif %}
+               href="/prioritas">Antrean Konselor</a>
+          </li>
         </ul>
       </div>
     </div>
   </nav>
 
   {% if model_info and model_info.is_temporary %}
-  <div class="bg-warning-subtle border-bottom border-warning py-1 text-center small">
+  <div class="ds-mode-banner text-center">
     <strong>Mode Integrasi Sementara ({{ model_info.version }}):</strong>
-    Menggunakan model baseline sambil menunggu artefak final dari Model Engineer.
+    Menggunakan model baseline ({{ model_info.estimator_name }}) sambil menunggu artefak final dari Model Engineer.
   </div>
   {% endif %}
 
-  <main class="container my-4 flex-grow-1">
+  <main class="container my-4 my-md-5 flex-grow-1">
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="bg-white border-top py-3 mt-auto">
-    <div class="container text-center text-muted small">
-      <p class="mb-1">
-        <strong>Catatan Etika & Privasi (UU PDP):</strong> Sistem ini tidak menyimpan nama lengkap maupun NIM.
+  <footer class="ds-footer mt-auto">
+    <div class="container text-center">
+      <p class="ds-caption mb-1">
+        <strong>Catatan Etika &amp; Privasi (UU PDP):</strong> Sistem ini tidak menyimpan nama lengkap maupun NIM.
         Hasil klasifikasi bukan diagnosis medis dan bersifat sukarela.
       </p>
-      <p class="mb-0">Kontak Unit Layanan Konseling / Klinik Kampus UNP: (0751) 7051147 | konseling@kampus.ac.id</p>
+      <p class="ds-caption mb-0">Kontak Unit Layanan Konseling / Klinik Kampus UNP: (0751) 7051147 | konseling@kampus.ac.id</p>
+      {% if model_info %}
+      {% set pct_threshold = "%g"|format((model_info.threshold_tinggi * 100)|round(1)) %}
+      <p class="ds-footer-meta mb-0 mt-2">
+        Model aktif: <strong>{{ model_info.estimator_name }}</strong> ({{ model_info.version }}) &middot;
+        {{ model_info.n_features_in }} fitur &middot;
+        Ambang Risiko Tinggi &ge; {{ pct_threshold }}%
+        {% if model_info.sklearn_version and model_info.sklearn_version != 'tidak diketahui' %}
+          &middot; scikit-learn {{ model_info.sklearn_version }}
+        {% endif %}
+      </p>
+      {% endif %}
     </div>
   </footer>
 

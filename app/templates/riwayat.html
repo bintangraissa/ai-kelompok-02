@@ -2,47 +2,76 @@
 {% block title %}Riwayat Prediksi Anonim{% endblock %}
 
 {% block content %}
-<div class="card shadow-sm">
-  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-    <h4 class="mb-0 fw-bold">Log Riwayat Klasifikasi (Anonim)</h4>
-    <a href="/form" class="btn btn-sm btn-primary">+ Penilaian Baru</a>
+<div class="ds-card">
+  <div class="ds-card-header">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div class="ds-privacy-bar" role="status">
+        <span class="ds-privacy-dot" aria-hidden="true"></span>
+        <span>Sesi Anonim &mdash; Tanpa Pencatatan Nama/NIM</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/prioritas" class="ds-btn-secondary ds-btn-sm">Antrean Prioritas</a>
+        <a href="/form" class="ds-btn-primary ds-btn-sm">+ Penilaian Baru</a>
+      </div>
+    </div>
+    <h1 class="ds-h1 mb-1">Log Riwayat Klasifikasi (Anonim)</h1>
+    {% if model_info %}
+    <p class="ds-caption mb-0">Model aktif: {{ model_info.estimator_name }} ({{ model_info.version }})</p>
+    {% endif %}
   </div>
-  <div class="card-body">
-    <p class="text-muted small">
+
+  <div class="ds-card-body">
+    <p class="ds-body mb-4" style="font-size: 0.875rem;">
       Sesuai prinsip minimisasi data UU PDP, tabel log hanya mencatat kode acak responden, waktu prediksi,
-      dan kategori hasil tanpa menyimpan nama, NIM, maupun jawaban mentah kuesioner.
+      dan distribusi hasil klasifikasi tanpa menyimpan nama, NIM, maupun jawaban mentah kuesioner.
+      Menampilkan hingga <strong style="color: var(--text-primary);">100 entri terbaru</strong>.
     </p>
+
     <div class="table-responsive">
-      <table class="table table-hover align-middle">
-        <thead class="table-light">
+      <table class="ds-table align-middle">
+        <thead>
           <tr>
             <th>ID</th>
             <th>Waktu Prediksi</th>
             <th>Kode Anonim</th>
             <th>Hasil Prediksi</th>
+            <th>Prob. Rendah</th>
+            <th>Prob. Sedang</th>
             <th>Prob. Tinggi</th>
           </tr>
         </thead>
         <tbody>
           {% for row in riwayat %}
+          {% set kat = (row['hasil_prediksi'] or '')|lower %}
           <tr>
-            <td>{{ row['id'] }}</td>
-            <td>{{ row['waktu_prediksi'] }}</td>
-            <td><code>{{ row['kode_anonim'] }}</code></td>
+            <td class="tabular-nums" style="color: var(--text-secondary);">{{ row['id'] }}</td>
+            <td class="tabular-nums text-nowrap" style="color: var(--text-secondary);">{{ row['waktu_prediksi'] }}</td>
+            <td><code class="ds-code">{{ row['kode_anonim'] }}</code></td>
             <td>
-              {% if row['hasil_prediksi'] == 'tinggi' %}
-                <span class="badge bg-danger">Tinggi</span>
-              {% elif row['hasil_prediksi'] == 'sedang' %}
-                <span class="badge bg-warning text-dark">Sedang</span>
+              {% if kat == 'tinggi' %}
+                <span class="ds-status-badge ds-risk-tinggi">
+                  <span class="ds-status-dot" aria-hidden="true"></span>
+                  Tinggi
+                </span>
+              {% elif kat == 'sedang' %}
+                <span class="ds-status-badge ds-risk-sedang">
+                  <span class="ds-status-dot" aria-hidden="true"></span>
+                  Sedang
+                </span>
               {% else %}
-                <span class="badge bg-success">Rendah</span>
+                <span class="ds-status-badge ds-risk-rendah">
+                  <span class="ds-status-dot" aria-hidden="true"></span>
+                  Rendah
+                </span>
               {% endif %}
             </td>
-            <td>{{ "%.1f"|format(row['prob_tinggi'] * 100) }}%</td>
+            <td class="tabular-nums">{{ "%.1f"|format(row['prob_rendah'] * 100) }}%</td>
+            <td class="tabular-nums">{{ "%.1f"|format(row['prob_sedang'] * 100) }}%</td>
+            <td class="tabular-nums" style="font-weight: 600;">{{ "%.1f"|format(row['prob_tinggi'] * 100) }}%</td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="5" class="text-center text-muted py-4">Belum ada data riwayat prediksi.</td>
+            <td colspan="7" class="text-center py-5" style="color: var(--text-secondary);">Belum ada data riwayat prediksi.</td>
           </tr>
           {% endfor %}
         </tbody>

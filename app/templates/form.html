@@ -4,17 +4,30 @@
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-lg-8">
-    <div class="card shadow-sm">
-      <div class="card-header bg-white py-3">
-        <h4 class="mb-0 fw-bold">Kuesioner Skrining Gaya Hidup & Beban Akademik</h4>
-        <small class="text-muted">Seluruh data diproses secara anonim tanpa nama maupun NIM.</small>
+    <div class="ds-card">
+      <div class="ds-card-header">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="ds-privacy-bar" role="status">
+            <span class="ds-privacy-dot" aria-hidden="true"></span>
+            <span>Sesi Anonim &mdash; Tanpa Pencatatan Nama/NIM</span>
+          </div>
+          {% if model_info %}
+          <span class="ds-meta-chip">
+            Model: {{ model_info.estimator_name }}
+          </span>
+          {% endif %}
+        </div>
+        <h1 class="ds-h1 mb-2">Kuesioner Skrining Gaya Hidup &amp; Beban Akademik</h1>
+        <p class="ds-body mb-0" style="font-size: 0.875rem;">
+          Seluruh data diproses secara anonim tanpa nama maupun NIM.
+        </p>
       </div>
 
-      <div class="card-body p-4">
+      <div class="ds-card-body">
         {% if errors %}
-        <div class="alert alert-danger" role="alert">
+        <div class="ds-error-box mb-4" role="alert">
           <strong>Validasi Input Gagal (HTTP 400):</strong>
-          <ul class="mb-0 mt-1">
+          <ul class="mb-0 mt-2 ps-3">
             {% for err in errors %}
             <li>{{ err }}</li>
             {% endfor %}
@@ -24,82 +37,108 @@
 
         <form action="/prediksi" method="POST" novalidate>
           <!-- Identifikasi Anonim -->
-          <div class="mb-3">
-            <label for="kode_anonim" class="form-label fw-semibold">Kode Responden Anonim (Opsional)</label>
+          <div class="mb-2">
+            <label for="kode_anonim" class="form-label">Kode Responden Anonim (Opsional)</label>
             <input type="text" class="form-control" id="kode_anonim" name="kode_anonim"
                    placeholder="Kosongkan untuk dibuatkan otomatis (contoh: R-A1B2C3)"
                    value="{{ form_data.get('kode_anonim', '') }}">
-            <div class="form-text text-danger">Jangan masukkan NIM atau nama lengkap Anda.</div>
+            <div class="form-text">Jangan masukkan NIM atau nama lengkap Anda.</div>
           </div>
 
-          <hr class="my-3">
-          <h6 class="fw-bold text-primary mb-3">1. Informasi Akademik</h6>
-          <div class="row g-3 mb-3">
-            <div class="col-md-4">
-              <label for="semester" class="form-label">Semester Berjalan (1–8) *</label>
-              <input type="number" class="form-control" id="semester" name="semester" min="1" max="8" required
-                     value="{{ form_data.get('semester', '') }}">
-            </div>
-            <div class="col-md-4">
-              <label for="beban_sks" class="form-label">Beban SKS Diambil (12–24) *</label>
-              <input type="number" class="form-control" id="beban_sks" name="beban_sks" min="12" max="24" required
-                     value="{{ form_data.get('beban_sks', '') }}">
-            </div>
-            <div class="col-md-4">
-              <label for="ipk" class="form-label">IPK Terakhir (0.00–4.00) *</label>
-              <input type="number" step="0.01" class="form-control" id="ipk" name="ipk" min="0" max="4" required
-                     value="{{ form_data.get('ipk', '') }}">
+          <!-- Bagian 1: Profil Dasar -->
+          <div class="ds-form-section">
+            <span class="ds-section-index">Bagian 1</span>
+            <h2 class="ds-h2 mb-3">Profil Dasar</h2>
+            {% set jk_val = (form_data.get('jenis_kelamin') or '')|lower %}
+            <div class="row g-3 g-md-4">
+              <div class="col-md-6">
+                <label for="jenis_kelamin" class="form-label">Jenis Kelamin *</label>
+                <select class="form-select" id="jenis_kelamin" name="jenis_kelamin" required>
+                  <option value="">-- Pilih Jenis Kelamin --</option>
+                  <option value="Laki-laki" {% if jk_val == 'laki-laki' %}selected{% endif %}>Laki-laki</option>
+                  <option value="Perempuan" {% if jk_val == 'perempuan' %}selected{% endif %}>Perempuan</option>
+                </select>
+              </div>
             </div>
           </div>
 
-          <h6 class="fw-bold text-primary mb-3">2. Kebiasaan Harian & Kondisi Sosial</h6>
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label for="jam_tidur" class="form-label">Rata-rata Jam Tidur per Hari (0–24) *</label>
-              <input type="number" step="0.5" class="form-control" id="jam_tidur" name="jam_tidur" min="0" max="24" required
-                     value="{{ form_data.get('jam_tidur', '') }}">
+          <!-- Bagian 2: Beban Akademik -->
+          <div class="ds-form-section">
+            <span class="ds-section-index">Bagian 2</span>
+            <h2 class="ds-h2 mb-3">Beban Akademik</h2>
+            <div class="row g-3 g-md-4">
+              <div class="col-md-4">
+                <label for="semester" class="form-label">Semester Berjalan (1–8) *</label>
+                <input type="number" step="1" class="form-control tabular-nums" id="semester" name="semester" min="1" max="8" required
+                       value="{{ form_data.get('semester', '') }}">
+              </div>
+              <div class="col-md-4">
+                <label for="beban_sks" class="form-label">Beban SKS Diambil (12–24) *</label>
+                <input type="number" step="1" class="form-control tabular-nums" id="beban_sks" name="beban_sks" min="12" max="24" required
+                       value="{{ form_data.get('beban_sks', '') }}">
+              </div>
+              <div class="col-md-4">
+                <label for="ipk" class="form-label">IPK Terakhir (0.00–4.00) *</label>
+                <input type="number" step="0.01" class="form-control tabular-nums" id="ipk" name="ipk" min="0" max="4" required
+                       value="{{ form_data.get('ipk', '') }}">
+              </div>
             </div>
-            <div class="col-md-6">
-              <label for="jam_layar" class="form-label">Jam di Depan Layar per Hari (0–24) *</label>
-              <input type="number" step="0.5" class="form-control" id="jam_layar" name="jam_layar" min="0" max="24" required
-                     value="{{ form_data.get('jam_layar', '') }}">
-            </div>
-            <div class="col-md-4">
-              <label for="jam_kerja" class="form-label">Jam Kerja / Minggu (0–60) *</label>
-              <input type="number" step="1" class="form-control" id="jam_kerja" name="jam_kerja" min="0" max="60" required
-                     value="{{ form_data.get('jam_kerja', '') }}">
-            </div>
-            <div class="col-md-4">
-              <label for="olahraga_per_minggu" class="form-label">Olahraga (Hari/Minggu, 0–7) *</label>
-              <input type="number" class="form-control" id="olahraga_per_minggu" name="olahraga_per_minggu" min="0" max="7" required
-                     value="{{ form_data.get('olahraga_per_minggu', '') }}">
-            </div>
-            <div class="col-md-4">
-              <label for="dukungan_sosial" class="form-label">Dukungan Sosial (Skala 1–5) *</label>
-              <select class="form-select" id="dukungan_sosial" name="dukungan_sosial" required>
-                <option value="">-- Pilih Skala --</option>
-                <option value="1" {% if form_data.get('dukungan_sosial') == '1' %}selected{% endif %}>1 - Sangat Rendah</option>
-                <option value="2" {% if form_data.get('dukungan_sosial') == '2' %}selected{% endif %}>2 - Rendah</option>
-                <option value="3" {% if form_data.get('dukungan_sosial') == '3' %}selected{% endif %}>3 - Cukup</option>
-                <option value="4" {% if form_data.get('dukungan_sosial') == '4' %}selected{% endif %}>4 - Baik</option>
-                <option value="5" {% if form_data.get('dukungan_sosial') == '5' %}selected{% endif %}>5 - Sangat Baik</option>
-              </select>
+          </div>
+
+          <!-- Bagian 3: Indikator Gaya Hidup -->
+          <div class="ds-form-section">
+            <span class="ds-section-index">Bagian 3</span>
+            <h2 class="ds-h2 mb-3">Indikator Gaya Hidup</h2>
+            {% set ds_val = form_data.get('dukungan_sosial', '')|string %}
+            <div class="row g-3 g-md-4">
+              <div class="col-md-6">
+                <label for="jam_tidur" class="form-label">Rata-rata Jam Tidur per Hari (0–24) *</label>
+                <input type="number" step="0.5" class="form-control tabular-nums" id="jam_tidur" name="jam_tidur" min="0" max="24" required
+                       value="{{ form_data.get('jam_tidur', '') }}">
+              </div>
+              <div class="col-md-6">
+                <label for="jam_layar" class="form-label">Jam di Depan Layar per Hari (0–24) *</label>
+                <input type="number" step="0.5" class="form-control tabular-nums" id="jam_layar" name="jam_layar" min="0" max="24" required
+                       value="{{ form_data.get('jam_layar', '') }}">
+              </div>
+              <div class="col-md-4">
+                <label for="jam_kerja" class="form-label">Jam Kerja Paruh Waktu / Hari (0–24) *</label>
+                <input type="number" step="0.5" class="form-control tabular-nums" id="jam_kerja" name="jam_kerja" min="0" max="24" required
+                       value="{{ form_data.get('jam_kerja', '') }}">
+                <div class="form-text">Isi 0 jika tidak bekerja.</div>
+              </div>
+              <div class="col-md-4">
+                <label for="olahraga_per_minggu" class="form-label">Olahraga (Hari/Minggu, 0–7) *</label>
+                <input type="number" step="1" class="form-control tabular-nums" id="olahraga_per_minggu" name="olahraga_per_minggu" min="0" max="7" required
+                       value="{{ form_data.get('olahraga_per_minggu', '') }}">
+              </div>
+              <div class="col-md-4">
+                <label for="dukungan_sosial" class="form-label">Dukungan Sosial (Skala 1–5) *</label>
+                <select class="form-select" id="dukungan_sosial" name="dukungan_sosial" required>
+                  <option value="">-- Pilih Skala --</option>
+                  <option value="1" {% if ds_val == '1' %}selected{% endif %}>1 - Sangat Rendah</option>
+                  <option value="2" {% if ds_val == '2' %}selected{% endif %}>2 - Rendah</option>
+                  <option value="3" {% if ds_val == '3' %}selected{% endif %}>3 - Cukup</option>
+                  <option value="4" {% if ds_val == '4' %}selected{% endif %}>4 - Baik</option>
+                  <option value="5" {% if ds_val == '5' %}selected{% endif %}>5 - Sangat Baik</option>
+                </select>
+              </div>
             </div>
           </div>
 
           <!-- Lembar Persetujuan UU PDP -->
-          <div class="form-check bg-light p-3 rounded border mb-4">
-            <input class="form-check-input ms-0 me-2" type="checkbox" id="persetujuan" name="persetujuan"
+          <div class="ds-consent-box form-check mt-4 mb-4 d-flex align-items-start gap-2">
+            <input class="form-check-input ms-0 flex-shrink-0" type="checkbox" id="persetujuan" name="persetujuan" value="on"
                    {% if form_data.get('persetujuan') %}checked{% endif %} required>
-            <label class="form-check-label small" for="persetujuan">
+            <label class="form-check-label ds-body mb-0" for="persetujuan" style="font-size: 0.875rem;">
               Saya menyetujui pemrosesan data kuesioner ini secara anonim untuk keperluan skrining prioritas dukungan
-              konseling kampus dan memahami bahwa hasil sistem ini <strong>bukan diagnosis medis</strong>.
+              konseling kampus dan memahami bahwa hasil sistem ini <strong style="color: var(--text-primary);">bukan diagnosis medis</strong>.
             </label>
           </div>
 
-          <div class="d-flex justify-content-between">
-            <a href="/" class="btn btn-outline-secondary">Kembali</a>
-            <button type="submit" class="btn btn-primary px-4">Proses Klasifikasi Risiko</button>
+          <div class="d-flex flex-wrap justify-content-between gap-2 pt-2">
+            <a href="/" class="ds-btn-secondary">Kembali</a>
+            <button type="submit" class="ds-btn-primary">Proses Klasifikasi Risiko</button>
           </div>
         </form>
       </div>

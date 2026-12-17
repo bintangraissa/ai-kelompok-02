@@ -2,51 +2,117 @@
 {% block title %}Hasil Klasifikasi Risiko Stres{% endblock %}
 
 {% block content %}
+{% set risk_key = 'sedang' if rekomendasi.badge == 'warning' else ('tinggi' if rekomendasi.badge == 'danger' else 'rendah') %}
+{% set risk_label = 'Risiko Sedang' if risk_key == 'sedang' else ('Risiko Tinggi' if risk_key == 'tinggi' else 'Risiko Rendah') %}
+{% set pct_rendah = "%.1f"|format(probs['rendah'] * 100) %}
+{% set pct_sedang = "%.1f"|format(probs['sedang'] * 100) %}
+{% set pct_tinggi = "%.1f"|format(probs['tinggi'] * 100) %}
+{% set pct_threshold = "%g"|format((model_info.threshold_tinggi * 100)|round(1)) %}
+
 <div class="row justify-content-center">
   <div class="col-lg-8">
-    <div class="card shadow-sm border-{{ rekomendasi.badge }}">
-      <div class="card-body p-4 p-md-5">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h2 class="h4 fw-bold mb-0">Hasil Klasifikasi Risiko Stres</h2>
-          <span class="badge bg-secondary">Kode Anonim: {{ kode_anonim }}</span>
-        </div>
-        <p class="text-muted small mb-4">Kategori hasil klasifikasi model ({{ model_info.version }})</p>
-
-        <div class="p-3 rounded bg-{{ rekomendasi.badge }}-subtle border border-{{ rekomendasi.badge }} mb-4">
-          <h1 class="display-5 fw-bold text-{{ rekomendasi.badge }} mb-1">{{ rekomendasi.judul }}</h1>
-          <p class="mb-0">{{ rekomendasi.ringkasan }}</p>
+    <div class="ds-card">
+      <div class="ds-card-header">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="ds-privacy-bar" role="status">
+            <span class="ds-privacy-dot" aria-hidden="true"></span>
+            <span>Sesi Anonim &mdash; Tanpa Pencatatan Nama/NIM</span>
+          </div>
+          <span class="ds-meta-chip tabular-nums">Kode Anonim: {{ kode_anonim }}</span>
         </div>
 
-        <h6 class="fw-bold mb-2">Distribusi Probabilitas Model Multi-Kelas:</h6>
-        <div class="row g-2 mb-4 text-center">
-          <div class="col-4">
-            <div class="border rounded p-2 bg-light">
-              <div class="small text-muted">Risiko Rendah</div>
-              <div class="fw-bold text-success">{{ "%.1f"|format(probs['rendah'] * 100) }}%</div>
+        <h1 class="ds-h1 mb-2">Hasil Klasifikasi Risiko Stres</h1>
+        <p class="ds-caption mb-0">
+          Model: <strong style="color: var(--text-primary);">{{ model_info.estimator_name }}</strong> ({{ model_info.version }}) &middot;
+          Ambang prioritas Risiko Tinggi: <strong class="tabular-nums" style="color: var(--text-primary);">{{ pct_threshold }}%</strong>
+        </p>
+      </div>
+
+      <div class="ds-card-body">
+        <div class="ds-panel mb-4">
+          <div class="mb-2">
+            <span class="ds-status-badge ds-risk-{{ risk_key }}">
+              <span class="ds-status-dot" aria-hidden="true"></span>
+              {{ risk_label }}
+            </span>
+          </div>
+          <h2 class="ds-h1 mb-2">{{ rekomendasi.judul }}</h2>
+          <p class="ds-lead mb-0">{{ rekomendasi.ringkasan }}</p>
+          {% if kategori == 'tinggi' and (probs['tinggi'] < probs['sedang'] or probs['tinggi'] < probs['rendah']) %}
+          <p class="ds-caption mt-3 mb-0 pt-2" style="border-top: 1px solid var(--border-sage); color: var(--text-primary);">
+            Catatan: Kategori ditetapkan sebagai <strong>Risiko Tinggi</strong> karena probabilitas kelas tinggi
+            (<span class="tabular-nums">{{ pct_tinggi }}%</span>) memenuhi ambang prioritas <span class="tabular-nums">&ge; {{ pct_threshold }}%</span>.
+          </p>
+          {% endif %}
+        </div>
+
+        <h2 class="ds-h2 mb-3">Distribusi Probabilitas Model Multi-Kelas</h2>
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-4">
+            <div class="ds-prob-card">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="ds-caption">Risiko Rendah</span>
+                <span class="ds-status-badge ds-risk-rendah" style="padding: 0.125rem 0.45rem;">
+                  <span class="ds-status-dot" aria-hidden="true"></span>
+                  Rendah
+                </span>
+              </div>
+              <div class="tabular-nums mb-2" style="font-size: 1.375rem; font-weight: 600; color: var(--text-primary);">{{ pct_rendah }}%</div>
+              <div class="ds-progress-track">
+                <div class="ds-progress-fill-rendah" role="progressbar"
+                     style="width: {{ pct_rendah }}%" aria-valuenow="{{ pct_rendah }}" aria-valuemin="0" aria-valuemax="100"
+                     aria-label="Probabilitas Risiko Rendah"></div>
+              </div>
             </div>
           </div>
-          <div class="col-4">
-            <div class="border rounded p-2 bg-light">
-              <div class="small text-muted">Risiko Sedang</div>
-              <div class="fw-bold text-warning-emphasis">{{ "%.1f"|format(probs['sedang'] * 100) }}%</div>
+
+          <div class="col-12 col-sm-4">
+            <div class="ds-prob-card">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="ds-caption">Risiko Sedang</span>
+                <span class="ds-status-badge ds-risk-sedang" style="padding: 0.125rem 0.45rem;">
+                  <span class="ds-status-dot" aria-hidden="true"></span>
+                  Sedang
+                </span>
+              </div>
+              <div class="tabular-nums mb-2" style="font-size: 1.375rem; font-weight: 600; color: var(--text-primary);">{{ pct_sedang }}%</div>
+              <div class="ds-progress-track">
+                <div class="ds-progress-fill-sedang" role="progressbar"
+                     style="width: {{ pct_sedang }}%" aria-valuenow="{{ pct_sedang }}" aria-valuemin="0" aria-valuemax="100"
+                     aria-label="Probabilitas Risiko Sedang"></div>
+              </div>
             </div>
           </div>
-          <div class="col-4">
-            <div class="border rounded p-2 bg-light">
-              <div class="small text-muted">Risiko Tinggi</div>
-              <div class="fw-bold text-danger">{{ "%.1f"|format(probs['tinggi'] * 100) }}%</div>
+
+          <div class="col-12 col-sm-4">
+            <div class="ds-prob-card">
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="ds-caption">Risiko Tinggi</span>
+                <span class="ds-status-badge ds-risk-tinggi" style="padding: 0.125rem 0.45rem;">
+                  <span class="ds-status-dot" aria-hidden="true"></span>
+                  Tinggi
+                </span>
+              </div>
+              <div class="tabular-nums mb-2" style="font-size: 1.375rem; font-weight: 600; color: var(--text-primary);">{{ pct_tinggi }}%</div>
+              <div class="ds-progress-track">
+                <div class="ds-progress-fill-tinggi" role="progressbar"
+                     style="width: {{ pct_tinggi }}%" aria-valuenow="{{ pct_tinggi }}" aria-valuemin="0" aria-valuemax="100"
+                     aria-label="Probabilitas Risiko Tinggi"></div>
+              </div>
             </div>
           </div>
         </div>
 
-        <h5 class="fw-bold">Tindak Lanjut yang Disarankan:</h5>
-        <ul class="mb-4">
+        <hr class="ds-divider">
+
+        <h2 class="ds-h2 mb-3">Tindak Lanjut yang Disarankan</h2>
+        <ul class="ds-list mb-4">
           {% for saran in rekomendasi.tindak_lanjut %}
           <li>{{ saran }}</li>
           {% endfor %}
         </ul>
 
-        <div class="alert alert-secondary small mb-4" role="alert">
+        <div class="ds-callout mb-4" role="note">
           <strong>Peringatan Penting:</strong> Hasil ini merupakan klasifikasi berbasis model komputasi untuk membantu
           prioritas layanan dukungan mahasiswa, <strong>bukan diagnosis medis</strong> atau pengganti penilaian profesional.
           Mahasiswa berhak penuh untuk menerima maupun menolak tawaran konseling tanpa konsekuensi akademik.
@@ -54,9 +120,9 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-          <a href="/form" class="btn btn-primary">Isi Kuesioner Lagi</a>
-          <a href="/riwayat" class="btn btn-outline-secondary">Lihat Riwayat Anonim</a>
-          <a href="/" class="btn btn-outline-dark">Kembali ke Dashboard</a>
+          <a href="/form" class="ds-btn-primary">Isi Kuesioner Lagi</a>
+          <a href="/riwayat" class="ds-btn-secondary">Lihat Riwayat Anonim</a>
+          <a href="/" class="ds-btn-secondary">Kembali ke Dashboard</a>
         </div>
       </div>
     </div>

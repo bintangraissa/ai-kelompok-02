@@ -2,59 +2,97 @@
 {% block title %}Dashboard - Klasifikasi Risiko Stres Mahasiswa{% endblock %}
 
 {% block content %}
-<div class="p-4 p-md-5 mb-4 bg-white rounded-3 shadow-sm border">
-  <div class="col-lg-9">
-    <span class="badge bg-primary-subtle text-primary mb-2">Sistem Informasi Kesehatan & Konseling Kampus</span>
-    <h1 class="display-6 fw-bold">Klasifikasi Tingkat Risiko Stres Mahasiswa</h1>
-    <p class="lead text-muted">
+{% set pct_threshold = "%g"|format((model_info.threshold_tinggi * 100)|round(1)) if model_info else "40" %}
+
+<section class="ds-card p-4 p-md-5 mb-4 mb-md-5">
+  <div class="col-lg-9 px-0">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <div class="ds-privacy-bar" role="status">
+        <span class="ds-privacy-dot" aria-hidden="true"></span>
+        <span>Sesi Anonim &mdash; Tanpa Pencatatan Nama/NIM</span>
+      </div>
+      {% if model_info %}
+      <span class="ds-meta-chip">
+        Model Aktif: {{ model_info.estimator_name }} ({{ model_info.version }})
+      </span>
+      {% endif %}
+    </div>
+
+    <p class="ds-label-text mb-2">Sistem Informasi Kesehatan &amp; Konseling Kampus</p>
+    <h1 class="ds-h1 mb-3">Klasifikasi Tingkat Risiko Stres Mahasiswa</h1>
+    <p class="ds-lead mb-3">
       Aplikasi ini membantu Unit Layanan Konseling memprioritaskan penawaran sesi dukungan kepada mahasiswa
-      berdasarkan indikator gaya hidup dan beban akademik tanpa menyimpan identitas pribadi (nama/NIM).
+      berdasarkan indikator gaya hidup, beban akademik, dan profil dasar tanpa menyimpan identitas pribadi (nama/NIM).
     </p>
-    <div class="d-flex flex-wrap gap-2 mt-3">
-      <a href="/form" class="btn btn-primary btn-lg px-4">Mulai Penilaian Mandiri</a>
-      <a href="/prioritas" class="btn btn-outline-secondary btn-lg px-4">Lihat Antrean Konselor</a>
+
+    {% if model_info %}
+    <p class="ds-caption mb-4">
+      Konfigurasi aktif: <strong style="color: var(--text-primary);">{{ model_info.n_features_in }} fitur input</strong> (termasuk jenis kelamin) &middot;
+      Ambang prioritas Risiko Tinggi: <strong class="tabular-nums" style="color: var(--text-primary);">&ge; {{ pct_threshold }}%</strong>
+      {% if model_info.sklearn_version and model_info.sklearn_version != 'tidak diketahui' %}
+        &middot; scikit-learn <strong style="color: var(--text-primary);">{{ model_info.sklearn_version }}</strong>
+      {% endif %}
+    </p>
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <a href="/form" class="ds-btn-primary">Mulai Penilaian Mandiri</a>
+      <a href="/prioritas" class="ds-btn-secondary">Lihat Antrean Konselor</a>
+      <a href="/riwayat" class="ds-btn-secondary">Riwayat Anonim</a>
     </div>
   </div>
-</div>
+</section>
 
-<h4 class="mb-3 fw-semibold">Informasi Kategori Risiko</h4>
-<div class="row g-3">
+<h2 class="ds-h2 mb-3">Informasi Kategori Risiko</h2>
+<div class="row g-3 g-md-4">
   <div class="col-md-4">
-    <div class="card h-100 border-success shadow-sm">
-      <div class="card-body">
-        <span class="badge bg-success mb-2">Kategori 1</span>
-        <h5 class="card-title text-success fw-bold">Risiko Rendah</h5>
-        <p class="card-text text-muted small">
-          Pola istirahat, aktivitas fisik, dan dukungan sosial berada pada rentang seimbang.
-          Disarankan menjaga kebiasaan baik secara mandiri.
-        </p>
+    <div class="ds-card h-100 p-4">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+        <span class="ds-caption">Kategori 1</span>
+        <span class="ds-status-badge ds-risk-rendah">
+          <span class="ds-status-dot" aria-hidden="true"></span>
+          Rendah
+        </span>
       </div>
+      <h3 class="ds-h3 mb-2">Risiko Rendah</h3>
+      <p class="ds-body mb-0" style="font-size: 0.875rem;">
+        Pola istirahat, aktivitas fisik, dan dukungan sosial berada pada rentang seimbang.
+        Disarankan menjaga kebiasaan baik secara mandiri.
+      </p>
     </div>
   </div>
 
   <div class="col-md-4">
-    <div class="card h-100 border-warning shadow-sm">
-      <div class="card-body">
-        <span class="badge bg-warning text-dark mb-2">Kategori 2</span>
-        <h5 class="card-title text-warning-emphasis fw-bold">Risiko Sedang</h5>
-        <p class="card-text text-muted small">
-          Terdapat beberapa faktor tekanan akademik atau gaya hidup yang perlu dipantau.
-          Mahasiswa dianjurkan memanfaatkan layanan dukungan kampus bila dibutuhkan.
-        </p>
+    <div class="ds-card h-100 p-4">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+        <span class="ds-caption">Kategori 2</span>
+        <span class="ds-status-badge ds-risk-sedang">
+          <span class="ds-status-dot" aria-hidden="true"></span>
+          Sedang
+        </span>
       </div>
+      <h3 class="ds-h3 mb-2">Risiko Sedang</h3>
+      <p class="ds-body mb-0" style="font-size: 0.875rem;">
+        Terdapat beberapa faktor tekanan akademik atau gaya hidup yang perlu dipantau.
+        Mahasiswa dianjurkan memanfaatkan layanan dukungan kampus bila dibutuhkan.
+      </p>
     </div>
   </div>
 
   <div class="col-md-4">
-    <div class="card h-100 border-danger shadow-sm">
-      <div class="card-body">
-        <span class="badge bg-danger mb-2">Kategori 3</span>
-        <h5 class="card-title text-danger fw-bold">Risiko Tinggi</h5>
-        <p class="card-text text-muted small">
-          Indikasi tekanan tinggi yang masuk dalam daftar prioritas penawaran konseling untuk ditinjau
-          langsung oleh konselor profesional.
-        </p>
+    <div class="ds-card h-100 p-4">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+        <span class="ds-caption">Kategori 3</span>
+        <span class="ds-status-badge ds-risk-tinggi">
+          <span class="ds-status-dot" aria-hidden="true"></span>
+          Tinggi
+        </span>
       </div>
+      <h3 class="ds-h3 mb-2">Risiko Tinggi</h3>
+      <p class="ds-body mb-0" style="font-size: 0.875rem;">
+        Indikasi tekanan tinggi (atau probabilitas kelas tinggi <span class="tabular-nums">&ge; {{ pct_threshold }}%</span>) yang masuk
+        dalam daftar prioritas penawaran konseling untuk ditinjau langsung oleh konselor profesional.
+      </p>
     </div>
   </div>
 </div>
