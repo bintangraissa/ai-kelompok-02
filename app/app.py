@@ -1,3 +1,4 @@
+import math
 import os
 import re
 import sqlite3
@@ -8,16 +9,15 @@ from pathlib import Path
 import joblib
 import pandas as pd
 from flask import Flask, jsonify, render_template, request
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-import numpy as np
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "database" / "stres_kampus.db"
-MODEL_PATH = BASE_DIR / "models" / "model_stres.joblib"
+DB_PATH = Path(os.getenv("DB_PATH", BASE_DIR / "database" / "stres_kampus.db"))
+MODEL_PATH = Path(os.getenv("MODEL_PATH", BASE_DIR / "models" / "model_stres.joblib"))
+THRESHOLD_TINGGI = float(os.getenv("THRESHOLD_TINGGI", "0.40"))
 
-FITUR_MODEL = [
+# Urutan wajib sesuai ColumnTransformer pada .joblib:
+# indeks 0-7 -> StandardScaler (numerik), indeks 8 -> OneHotEncoder (kategorikal)
+FITUR_NUMERIK = [
     "semester",
     "beban_sks",
     "jam_tidur",
@@ -27,24 +27,51 @@ FITUR_MODEL = [
     "dukungan_sosial",
     "ipk",
 ]
+FITUR_KATEGORIKAL = ["jenis_kelamin"]
+FITUR_NUMERIK = [
+    "semester",
+    "beban_sks",
+    "jam_tidur",
+    "jam_kerja",
+    "jam_layar",
+    "olahraga_per_minggu",
+    "dukungan_sosial",
+    "ipk",
+]
+FITUR_MODEL = FITUR_KATEGORIKAL + FITUR_NUMERIK
 
-# Aturan rentang validasi input sesuai kamus data & skenario uji
+# Aturan rentang validasi input sesuai kamus data & struktur model final
 ATURAN_VALIDASI = {
     "semester": {"label": "Semester", "tipe": int, "min": 1, "max": 8},
     "beban_sks": {"label": "Beban SKS", "tipe": int, "min": 12, "max": 24},
     "jam_tidur": {"label": "Rata-rata Jam Tidur/Hari", "tipe": float, "min": 0.0, "max": 24.0},
-    "jam_kerja": {"label": "Jam Kerja Paruh Waktu/Minggu", "tipe": float, "min": 0.0, "max": 60.0},
+    # Verifikasi ulang terhadap notebook training: nilai mean ~1.7 dan max ~8 mengindikasikan satuan jam/hari
+    "jam_kerja": {"label": "Jam Kerja Paruh Waktu/Hari", "tipe": float, "min": 0.0, "max": 24.0},
     "jam_layar": {"label": "Jam di Depan Layar/Hari", "tipe": float, "min": 0.0, "max": 24.0},
     "olahraga_per_minggu": {"label": "Hari Olahraga/Minggu", "tipe": int, "min": 0, "max": 7},
     "dukungan_sosial": {"label": "Dukungan Sosial (1-5)", "tipe": int, "min": 1, "max": 5},
     "ipk": {"label": "IPK Terakhir", "tipe": float, "min": 0.0, "max": 4.0},
 }
 
+# Kategori valid sesuai OneHotEncoder.categories_ di file .joblib
+KATEGORI_VALID = {
+    "jenis_kelamin": {
+        "label": "Jenis Kelamin",
+        "opsi": {
+            "laki-laki": "Laki-laki",
+            "perempuan": "Perempuan",
+        },
+    }
+}
+
+KELAS_NORMAL = ("rendah", "sedang", "tinggi")
+
 app = Flask(__name__)
 
 
-
+# ==========================================
 # 1. MANAJEMEN DATABASE SQLITE (TANPA IDENTITAS)
+# ==========================================
 def get_db_connection():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
@@ -91,107 +118,93 @@ def simpan_riwayat(kode_anonim: str, hasil: str, probs: dict):
         conn.commit()
 
 
+# ==========================================
+# 2. PEMUATAN MODEL FINAL (.JOBLIB)
+# ==========================================
+def _ekstrak_metadata_pipeline(pipeline):
+    estimator = pipeline
+    sklearn_version = None
+    if hasattr(pipeline, "named_steps"):
+        estimator = pipeline.named_steps.get("model", pipeline)
+        preprocessor = pipeline.named_steps.get("preprocessor")
+        if preprocessor is not None and hasattr(preprocessor, "named_transformers_"):
+            scaler = preprocessor.named_transformers_.get("numeric")
+            sklearn_version = getattr(scaler, "_sklearn_version", None)
 
-
-def buat_artefak_fallback():
-    """Membangkitkan model baseline sementara otomatis jika .joblib belum ada."""
-    rng = np.random.default_rng(2)
-    n = 800
-    semester = rng.integers(1, 9, n)
-    beban_sks = rng.integers(12, 25, n)
-    jam_tidur = rng.normal(6.5, 1.2, n).clip(3, 10).round(1)
-    jam_kerja = rng.choice([0, 0, 0, 8, 16, 24], n)
-    jam_layar = rng.normal(7, 2.5, n).clip(1, 16).round(1)
-    olahraga = rng.integers(0, 6, n)
-    dukungan = rng.integers(1, 6, n)
-    ipk = rng.normal(3.2, 0.4, n).clip(1.5, 4).round(2)
-
-    skor = (
-        0.18 * (beban_sks - 18)
-        - 0.8 * (jam_tidur - 6.5)
-        + 0.05 * jam_kerja
-        + 0.12 * (jam_layar - 7)
-        - 0.25 * (olahraga - 2)
-        - 0.45 * (dukungan - 3)
-        - 0.8 * (ipk - 3.2)
-        + rng.normal(0, 0.9, n)
-    )
-    risiko = np.select([skor > 1.9, skor > 0.1], ["tinggi", "sedang"], "rendah")
-    df = pd.DataFrame(
-        {
-            "semester": semester,
-            "beban_sks": beban_sks,
-            "jam_tidur": jam_tidur,
-            "jam_kerja": jam_kerja,
-            "jam_layar": jam_layar,
-            "olahraga_per_minggu": olahraga,
-            "dukungan_sosial": dukungan,
-            "ipk": ipk,
-        }
-    )
-
-    pipeline = make_pipeline(
-        StandardScaler(),
-        LogisticRegression(class_weight="balanced", max_iter=1000, random_state=42),
-    )
-    pipeline.fit(df[FITUR_MODEL], risiko)
-
-    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-    artefak = {
-        "pipeline": pipeline,
-        "features": FITUR_MODEL,
-        "threshold_tinggi": 0.40,
-        "is_temporary": True,
-        "version": "v0.1-sementara-auto",
+    return {
+        "estimator_name": type(estimator).__name__,
+        "sklearn_version": sklearn_version or "tidak diketahui",
+        "has_feature_names": hasattr(pipeline, "feature_names_in_"),
+        "n_features_in": int(getattr(pipeline, "n_features_in_", len(FITUR_MODEL))),
+        "classes": [str(c).strip().lower() for c in getattr(pipeline, "classes_", [])],
     }
-    joblib.dump(artefak, MODEL_PATH)
-    return artefak
 
 
 def muat_model():
-    """Memuat model dari joblib; mendukung format dict maupun Pipeline langsung."""
+    """Memuat model final dari joblib (Pipeline langsung maupun format dict)."""
     if not MODEL_PATH.exists():
-        return buat_artefak_fallback()
+        raise FileNotFoundError(
+            f"File model final tidak ditemukan di: {MODEL_PATH}. "
+            "Salin salah satu file .joblib final ke lokasi tersebut atau atur env MODEL_PATH."
+        )
 
     loaded = joblib.load(MODEL_PATH)
     if isinstance(loaded, dict):
-        return {
-            "pipeline": loaded["pipeline"],
-            "features": loaded.get("features", FITUR_MODEL),
-            "threshold_tinggi": float(loaded.get("threshold_tinggi", 0.40)),
-            "is_temporary": bool(loaded.get("is_temporary", False)),
-            "version": loaded.get("version", "v1.0-final"),
-        }
+        pipeline = loaded["pipeline"]
+        features = list(loaded.get("features", FITUR_MODEL))
+        threshold_tinggi = float(loaded.get("threshold_tinggi", THRESHOLD_TINGGI))
+        is_temporary = bool(loaded.get("is_temporary", False))
+        version = loaded.get("version", f"v1.0-final-{type(pipeline).__name__}")
+    else:
+        pipeline = loaded
+        features = FITUR_MODEL
+        threshold_tinggi = THRESHOLD_TINGGI
+        is_temporary = False
+        meta_tmp = _ekstrak_metadata_pipeline(pipeline)
+        version = f"v1.0-final-{meta_tmp['estimator_name']}"
+
+    meta = _ekstrak_metadata_pipeline(pipeline)
+    if meta["n_features_in"] != len(features):
+        raise ValueError(
+            f"Ketidakcocokan jumlah fitur: model mengharapkan {meta['n_features_in']} fitur, "
+            f"tetapi konfigurasi FITUR_MODEL berisi {len(features)} fitur."
+        )
 
     return {
-        "pipeline": loaded,
-        "features": FITUR_MODEL,
-        "threshold_tinggi": 0.40,
-        "is_temporary": False,
-        "version": "v1.0-final-pipeline",
+        "pipeline": pipeline,
+        "features": features,
+        "threshold_tinggi": threshold_tinggi,
+        "is_temporary": is_temporary,
+        "version": version,
+        "model_path": str(MODEL_PATH),
+        **meta,
     }
 
 
 MODEL_BUNDLE = muat_model()
+init_db()
 
 
-
+# ==========================================
 # 3. VALIDASI INPUT & LOGIKA PREDIKSI
+# ==========================================
 def validasi_dan_parsing(raw_data: dict):
     errors = []
     fitur_bersih = {}
 
-    persetujuan = str(raw_data.get("persetujuan", "")).lower()
+    # Validasi persetujuan etika (UU PDP)
+    persetujuan = str(raw_data.get("persetujuan", "")).strip().lower()
     if persetujuan not in {"on", "true", "1", "ya", "setuju"}:
         errors.append("Lembar persetujuan penggunaan data anonim wajib dicentang.")
 
+    # Validasi atau pembuatan kode anonim (mencegah input NIM/nama)
     kode_anonim = str(raw_data.get("kode_anonim", "")).strip()
     if not kode_anonim:
         kode_anonim = f"R-{uuid.uuid4().hex[:6].upper()}"
     elif re.fullmatch(r"\d{7,15}", kode_anonim):
         errors.append("Jangan masukkan NIM. Gunakan kode acak/alias non-identitas (misal: R-1024).")
 
-    # Validasi 8 fitur numerik
+    # Validasi 8 fitur numerik (indeks 0-7)
     for nama_kolom, aturan in ATURAN_VALIDASI.items():
         nilai_str = str(raw_data.get(nama_kolom, "")).strip()
         if nilai_str == "":
@@ -199,21 +212,46 @@ def validasi_dan_parsing(raw_data: dict):
             continue
 
         try:
-            nilai = aturan["tipe"](float(nilai_str)) if aturan["tipe"] is int else float(nilai_str)
-            if aturan["tipe"] is int and not float(nilai_str).is_integer():
-                errors.append(f"Field '{aturan['label']}' harus berupa bilangan bulat.")
+            nilai_float = float(nilai_str)
+            if not math.isfinite(nilai_float):
+                errors.append(f"Field '{aturan['label']}' harus berupa angka berhingga yang valid.")
                 continue
+            if aturan["tipe"] is int:
+                if not nilai_float.is_integer():
+                    errors.append(f"Field '{aturan['label']}' harus berupa bilangan bulat.")
+                    continue
+                nilai = int(nilai_float)
+            else:
+                nilai = nilai_float
         except ValueError:
             errors.append(f"Field '{aturan['label']}' harus berupa angka yang valid.")
             continue
 
         if nilai < aturan["min"] or nilai > aturan["max"]:
             errors.append(
-                f"Nilai '{aturan['label']}' ({nilai}) di luar rentang wajar ({aturan['min']} - {aturan['max']})."
+                f"Nilai '{aturan['label']}' ({nilai}) di luar rentang wajar "
+                f"({aturan['min']} - {aturan['max']})."
             )
             continue
 
         fitur_bersih[nama_kolom] = nilai
+
+    # Validasi fitur kategorikal (indeks 8: jenis_kelamin)
+    for nama_kolom, aturan in KATEGORI_VALID.items():
+        nilai_str = str(raw_data.get(nama_kolom, "")).strip()
+        if nilai_str == "":
+            errors.append(f"Field '{aturan['label']}' ({nama_kolom}) wajib dipilih.")
+            continue
+
+        nilai_kanonik = aturan["opsi"].get(nilai_str.lower())
+        if nilai_kanonik is None:
+            opsi_teks = ", ".join(aturan["opsi"].values())
+            errors.append(
+                f"Nilai '{aturan['label']}' tidak valid. Pilihan yang tersedia: {opsi_teks}."
+            )
+            continue
+
+        fitur_bersih[nama_kolom] = nilai_kanonik
 
     return kode_anonim, fitur_bersih, errors
 
@@ -223,18 +261,28 @@ def jalankan_prediksi(fitur_bersih: dict):
     urutan_fitur = MODEL_BUNDLE["features"]
     ambang_tinggi = MODEL_BUNDLE["threshold_tinggi"]
 
-    df_input = pd.DataFrame([[fitur_bersih[col] for col in urutan_fitur]], columns=urutan_fitur)
-    kelas_model = list(pipeline.classes_)
-    prob_array = pipeline.predict_proba(df_input)[0]
+    baris = [[fitur_bersih[col] for col in urutan_fitur]]
+    if MODEL_BUNDLE["has_feature_names"]:
+        data_input = pd.DataFrame(baris, columns=urutan_fitur)
+    else:
+        # ColumnTransformer pada joblib dilatih memakai indeks integer 0..7 dan 8
+        data_input = pd.DataFrame(baris)
 
-    probs = {str(kelas): float(prob) for kelas, prob in zip(kelas_model, prob_array)}
-    for k in ("rendah", "sedang", "tinggi"):
+    kelas_model = [str(k).strip().lower() for k in pipeline.classes_]
+    prob_array = pipeline.predict_proba(data_input)[0]
+
+    probs = {kelas: float(prob) for kelas, prob in zip(kelas_model, prob_array)}
+    for k in KELAS_NORMAL:
         probs.setdefault(k, 0.0)
 
+    # Aturan keputusan prioritas: jika probabilitas tinggi >= ambang batas -> tinggi
     if probs["tinggi"] >= ambang_tinggi:
         kategori = "tinggi"
     else:
-        kategori = str(pipeline.predict(df_input)[0])
+        kategori = str(pipeline.predict(data_input)[0]).strip().lower()
+
+    if kategori not in KELAS_NORMAL:
+        kategori = max(KELAS_NORMAL, key=lambda k: probs[k])
 
     return kategori, probs
 
@@ -284,9 +332,9 @@ def siapkan_rekomendasi(kategori: str):
     return panduan[kategori]
 
 
-
- # 4. ROUTES HALAMAN WEB & ENDPOINT
-
+# ==========================================
+# 4. ROUTES HALAMAN WEB & ENDPOINT
+# ==========================================
 @app.route("/")
 def index():
     return render_template("index.html", model_info=MODEL_BUNDLE)
@@ -341,6 +389,7 @@ def proses_prediksi():
         return jsonify(
             {
                 "status": "ok",
+                "model": MODEL_BUNDLE["estimator_name"],
                 "kode_anonim": kode_anonim,
                 "kategori_risiko": kategori,
                 "probabilitas": {k: round(v, 4) for k, v in probs.items()},
@@ -389,5 +438,7 @@ def halaman_prioritas():
 
 
 if __name__ == "__main__":
-    init_db()
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    host = os.getenv("FLASK_HOST", "127.0.0.1")
+    port = int(os.getenv("FLASK_PORT", "5000"))
+    debug = os.getenv("FLASK_DEBUG", "0") == "1"
+    app.run(host=host, port=port, debug=debug)
